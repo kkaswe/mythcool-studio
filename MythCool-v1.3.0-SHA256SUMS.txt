@@ -1,0 +1,3 @@
+a02e898ef193673c246a696607a25ea2bdeab613e7183c97cf065e2478eabf5c  MythCool-Studio-v1.3.0-Windows-x64.zip
+45faf10afb24449848cdf681e5891820ae3ca17cf74f73fbc261c9b34d07df6f  MythCool-Studio-v1.3.0-Original-Videos.zip
+fec6c6985f7afde7ba0668ddda0c18f17753293a4dd2de1dbf6ef6c64838773b  FFmpeg-8.1.4-MythCool-build-sources.zip
