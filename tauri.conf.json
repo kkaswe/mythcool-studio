@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "MythCool Studio",
+  "version": "1.2.0",
+  "identifier": "local.mythcool.studio",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "MythCool Studio 1.2 · 双屏控制台",
+        "width": 1236,
+        "height": 820,
+        "minWidth": 940,
+        "minHeight": 640,
+        "center": true,
+        "backgroundColor": "#101317",
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/32.png","icons/128.png","icons/icon.ico"]
+  }
+}

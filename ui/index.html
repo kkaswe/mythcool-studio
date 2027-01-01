@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MythCool Studio · 双屏控制台</title>
+    <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="collection.css" />
+    <script src="collection.js" defer></script>
+    <script src="studio.js" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="logo"><span class="mark"></span>MythCool <span>Studio</span></div>
+      <nav id="mainnav" aria-label="主导航"></nav>
+      <div class="connection">
+        <span id="connected">正在检测</span
+        ><button
+          id="refresh"
+          class="icon"
+          title="重新检测屏幕"
+          aria-label="重新检测屏幕"
+          data-act="refresh"
+        ></button>
+      </div>
+    </header>
+    <main id="main">
+      <div class="loading"><span class="spinner"></span>正在读取屏幕和本地素材…</div>
+    </main>
+    <footer>
+      <div id="foot"></div>
+      <div id="footerTime"></div>
+    </footer>
+    <dialog id="dialog"></dialog>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
