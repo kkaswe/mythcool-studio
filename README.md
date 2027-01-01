@@ -2,7 +2,7 @@
 
 # MythCool Studio 1.3.0
 
-**[下载 Windows x64 便携版 · 1.3.0（15.2 MiB）](https://github.com/kkaswe/mythcool-studio/releases/download/v1.3.0/MythCool-Studio-v1.3.0-Windows-x64.zip)**　[SHA-256 校验清单](https://github.com/kkaswe/mythcool-studio/releases/download/v1.3.0/MythCool-v1.3.0-SHA256SUMS.txt)　[发行说明](https://github.com/kkaswe/mythcool-studio/releases/tag/v1.3.0)　[历史版本](https://github.com/kkaswe/mythcool-studio/releases)
+**[下载 Windows x64 便携版 · 1.3.0（15.2 MiB）](https://raw.githubusercontent.com/kkaswe/mythcool-studio/windows-v1.3.0/MythCool-Studio-v1.3.0-Windows-x64.zip)**　[SHA-256 校验清单](https://raw.githubusercontent.com/kkaswe/mythcool-studio/windows-v1.3.0/MythCool-v1.3.0-SHA256SUMS.txt)　[免登录下载目录](https://github.com/kkaswe/mythcool-studio/tree/windows-v1.3.0)　[历史版本](https://github.com/kkaswe/mythcool-studio/releases)
 
 在 Windows 上独立控制两块 Myth.Cool USB 屏幕。可以分屏编排播放列表、预览画面、叠加实时读数，也能从托盘或命令行开关屏幕。
 
@@ -17,14 +17,14 @@
 
 完整解压到可写的新文件夹，双击 `MythCool-Rust.exe`。选中大屏或小屏，点击「动态预览」即可离线试播。便携版内含解码器和可选的 CPU 测温组件，无需编译。升级前请备份旧版的 `media` 和 `data` 目录。
 
-便携版已内置大屏《暮色山海》和小屏《极光湖畔》。两段视频均为 8 秒无声循环，每秒 12 帧。[单独下载两段原创视频（2.4 MiB）](https://github.com/kkaswe/mythcool-studio/releases/download/v1.3.0/MythCool-Studio-v1.3.0-Original-Videos.zip)
+便携版已内置大屏《暮色山海》和小屏《极光湖畔》。两段视频均为 8 秒无声循环，每秒 12 帧。[单独下载两段原创视频（2.4 MiB）](https://raw.githubusercontent.com/kkaswe/mythcool-studio/windows-v1.3.0/MythCool-Studio-v1.3.0-Original-Videos.zip)
 
 - Windows 10/11 x64 需要 WebView2。推流需已有的兼容 USB 驱动和系统目录中的 `libusb0.dll`。
 - 点窗口关闭按钮会收进托盘，继续播放。用 `MythCool-Rust.exe --tray --play all` 可在后台播放已保存的双屏列表。
 - CPU 温度需 .NET Framework 4.8.1。手动连接时会单独请求管理员授权加载 HAWK 驱动。
 - 主程序未签名，下载后请核对 SHA-256。公开包不含厂商素材、厂商客户端或个人设置。
 
-本版使用独立的 [FFmpeg](https://ffmpeg.org/) 8.1.4 命令行程序，按 GPL 第 2 版或后续版本分发。[下载对应源码及构建脚本](https://github.com/kkaswe/mythcool-studio/releases/download/v1.3.0/FFmpeg-8.1.4-MythCool-build-sources.zip)。
+本版使用独立的 [FFmpeg](https://ffmpeg.org/) 8.1.4 命令行程序，按 GPL 第 2 版或后续版本分发。[下载对应源码及构建脚本](https://raw.githubusercontent.com/kkaswe/mythcool-studio/windows-v1.3.0/FFmpeg-8.1.4-MythCool-build-sources.zip)。
 
 ## 按屏挑选官方素材
 
