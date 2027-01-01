@@ -7,8 +7,8 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, fs, path::Path};
 
-const PREFIX: &str = "windows/pages/img/src/";
-const TITLES: [&str; 32] = [
+pub(crate) const PREFIX: &str = "windows/pages/img/src/";
+pub(crate) const TITLES: [&str; 32] = [
     "彩色仪表",
     "赤焰",
     "黑白刻度",
@@ -62,7 +62,7 @@ const BACKGROUNDS: [(&str, &str); 18] = [
     ("entry/VK3DScreen/imgs/VK003.webp", "森林 · VK003"),
     ("entry/VK3DScreen/imgs/VK004.webp", "礼物 · VK004"),
 ];
-fn role(sub: &str) -> Option<(u32, &'static str)> {
+pub(crate) fn role(sub: &str) -> Option<(u32, &'static str)> {
     let path = Path::new(sub.strip_prefix("waterSkin/assets/img/")?);
     if path.components().count() != 1
         || !matches!(media::ext(path).as_str(), "webp" | "jpg" | "png")
@@ -99,7 +99,7 @@ pub(crate) fn is_display_file(entry:&str)->bool{
     role(name).is_some()||example(name)||BACKGROUNDS.iter().any(|(s,_)|*s==name)
     || (name.starts_with("assets/vedio/")&&name.ends_with(".mp4"))
 }
-fn reference(c: &Catalog, entry: &str, kind: &str, data: &[u8]) -> Result<Value, String> {
+pub(crate) fn reference(c: &Catalog, entry: &str, kind: &str, data: &[u8]) -> Result<Value, String> {
     if data.len() > 8 * 1024 * 1024
         || !(data.starts_with(b"\x89PNG\r\n\x1a\n")
             || data.starts_with(&[255, 216, 255])
@@ -210,7 +210,7 @@ pub fn sync(c: &mut Catalog, ver: &str, source: &Path) -> Result<(Value, usize),
         let hash = media::sha(bytes);
         let prior = c
             .rows()
-            .find(|r| r.source["entrySha256"] == hash)
+            .find(|r| r.source["entrySha256"] == hash && r.source["origin"] != "official-cdn")
             .map(|r| (r.id.clone(), r.sha256.clone()));
         if let Some((id, stored)) = prior {
             if let Ok(file) = c.file(&id) {

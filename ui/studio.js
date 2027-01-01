@@ -140,7 +140,7 @@ const isPainter = (id=selected(),cfg=P(),key=state.panel) =>
   key==='large' && cfg?.painter && !cfg.rotation && id===dial31Id;
 const isVideo = (a) => a?.video ?? /\.(mp4|mov|avi|mkv|webm|m4v)$/i.test(a?.file || '');
 const allowed = (a, p = state.panel) =>
-  !isVideo(a) || !Array.isArray(a.panels) || a.panels.includes(screens[p].model);
+  !Array.isArray(a.panels) || a.panels.includes(screens[p].model);
 const edition = (a, p = state.panel) => a?.versions?.[screens[p].model];
 const playingEdition = (a, p = state.panel) =>
   state.profiles[p].videoVersion !== 'original' ? edition(a, p) : null;
@@ -1217,8 +1217,15 @@ async function cmd(btn) {
     case 'videoFolder':
       await invoke('reveal', { target: p });
       break;
+    case 'downloadFolder':
+      await invoke('reveal', { target: 'downloads-' + p });
+      break;
     case 'appFolder':
       await invoke('reveal', { target: 'app' });
+      break;
+    case 'onlineLibrary':
+      if ($('dialog').open) $('dialog').close();
+      await officialPicker.open(state.panel);
       break;
     case 'sync': await showUpdates();break;
     case 'checkSource': await checkSource(false);break;
@@ -1241,7 +1248,8 @@ async function cmd(btn) {
         .join('');
       modal(
         '官方表盘来源',
-        `<p>素材中心只展示本机已有的内容。可导入自己的图片和视频，样图中的读数仅供参考。</p>${content}<p>“获取新内容”可检查官方发行包。需要账号的表盘请先在官方客户端获取，再扫描本机导入。</p>`,
+        `<p>「官方素材」按屏幕勾选下载。视频来自官方发行包，实时表盘使用官方底图和本机硬件读数。表盘样图只供参考。</p>${content}<p>需要账号或独立图层包的动态皮肤，请先在官方客户端获取，再点「本机与更新」导入。</p>`,
+        B('onlineLibrary','官方素材','cloud','primary') +
         B('dismiss', '关闭') +
           B('rawFolder', '打开原包目录', 'folder') +
           B('openVendor', '打开官方客户端', 'screen'),
@@ -1411,9 +1419,9 @@ async function start() {
     const screenVideos = {};
     for (const [p, target] of Object.entries(screens)) {
       const videos = state.items.filter((a) => allowed(a, p) && isVideo(a));
-      const adapted = videos.filter((a) => edition(a, p));
+      const adapted = videos.filter((a) => edition(a, p) || a.officialKey);
       for (const a of adapted) {
-        const media = edition(a, p);
+        const media = edition(a, p) || a;
         if (media.width + ' × ' + media.height !== target.size || !media.file.includes(target.model + '_'))
           throw Error('屏幕版与设备不匹配');
         await verifyImage(await invoke('thumbnail', { id: a.id, panel: p }));
@@ -1456,7 +1464,7 @@ async function start() {
       await verifyImage(await invoke('preview',{panel:'large',profile:painterProfile,id:dial31Id}));
       report.ok=report.ok && report.painter31;
     }
-    const offlineReport = { components:0, examples:0, panelCounts:{}, viewCount:state.gallery?.views?.length || 0 };
+    const offlineReport = { components:0, examples:0, liveFaces:0, panelCounts:{}, viewCount:state.gallery?.views?.length || 0 };
     for(let index=0;index<state.components.length;index++){
       await verifyImage(await invoke('component_image',{index}));
       offlineReport.components++;
@@ -1467,9 +1475,18 @@ async function start() {
     }
     for(const p of Object.keys(screens)){
       const all=materials(p);
+      for (const entry of all.filter(r => r.media?.liveFace)) {
+        const {profile} = mediaProposal(entry.id, p);
+        if (entry.type!=='表盘' || (p==='small' && profile.metrics.join(',')!=='cpu,cpuTemp'))
+          throw Error('实时表盘没有按屏幕适配');
+        await verifyImage(await invoke('preview',{panel:p,profile,id:entry.id}));
+        offlineReport.liveFaces++;
+      }
       offlineReport.panelCounts[p]=Object.fromEntries(['可播放','视频','壁纸','表盘','组件','监控示例'].map(k=>[k,expandedGroup(all,k,p).length]));
     }
     report.collection=offlineReport;
+    report.officialPicker=await officialPicker.selfcheck();
+    report.ok=report.ok&&report.officialPicker.ok;
     state.page='hardware';
     hardware();
     report.hardwareCharts=document.querySelectorAll('.stat canvas').length;

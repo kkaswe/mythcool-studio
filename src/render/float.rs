@@ -193,10 +193,18 @@ impl VideoArea {
         if p != Panel::Large || !moving {
             return Ok(Self::Normal);
         }
-        let adapted = profile.screen_video() && c.cut(p, id).is_some();
+        // The online picker stores only the fitted rendition. Recover the
+        // original aspect ratio for the side bands, not the padded frame's.
+        let fitted = a.source["origin"] == "official-cdn";
+        let adapted = fitted || (profile.screen_video() && c.cut(p, id).is_some());
+        let (w, h) = if fitted && a.source["sourceWidth"] == 1920 && a.source["sourceHeight"] == 1080 {
+            (1920, 1080)
+        } else if fitted && a.source["sourceWidth"] == 1280 && a.source["sourceHeight"] == 800 {
+            (1280, 800)
+        } else { (a.width,a.height) };
         Ok(Self::for_video(
-            a.width,
-            a.height,
+            w,
+            h,
             adapted,
             profile.rotation,
             profile.fit,

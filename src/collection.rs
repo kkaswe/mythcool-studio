@@ -181,11 +181,22 @@ pub fn save(c: &Catalog, p: Panel, key: &str) -> Result<Value, String> {
                 if media::digest(&file)? != a.sha256 {
                     return Err("原素材校验未通过".into());
                 }
-                fitted(c, p, &file, &dir, &a.name)?
+                if a.source["origin"] == "official-cdn" && (a.width as usize, a.height as usize) == (w, h) {
+                    commit(&file, &dir, &a.name, &media::ext(&file))?
+                } else {
+                    fitted(c, p, &file, &dir, &a.name)?
+                }
             }
         }
         ["view", n, kind] if matches!(*kind, "cover" | "portrait" | "alternate" | "monitor") => {
             let id = integer(n)?;
+            if *kind != "monitor" {
+                let views = gallery::get(&c.base);
+                if views["views"].as_array().into_iter().flatten()
+                    .any(|r| r["dial"] == id && !crate::official::visible(r,p)) {
+                    return Err("请先为本屏选择这款表盘样图。".into());
+                }
+            }
             let (_, input) = gallery::reference_row(&c.base, id, kind)?;
             let label = if *kind == "monitor" {
                 format!("监控样图 {:02}", id + 1)

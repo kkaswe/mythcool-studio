@@ -1,8 +1,8 @@
 <img src="icons/128.png" width="68" height="68" align="right" alt="MythCool Studio">
 
-# MythCool Studio 1.2.0
+# MythCool Studio 1.3.0
 
-**[下载 Windows x64 便携版 · 1.2.0（15.1 MiB）](https://github.com/kkaswe/mythcool-studio/releases/download/v1.2.0/MythCool-Studio-v1.2.0-Windows-x64.zip)**　[SHA-256 校验清单](https://github.com/kkaswe/mythcool-studio/releases/download/v1.2.0/MythCool-v1.2.0-SHA256SUMS.txt)　[发行说明](https://github.com/kkaswe/mythcool-studio/releases/tag/v1.2.0)　[备用下载](https://github.com/kkaswe/mythcool-studio/tree/windows-v1.2.0)
+**[下载 Windows x64 便携版 · 1.3.0（15.2 MiB）](https://github.com/kkaswe/mythcool-studio/releases/download/v1.3.0/MythCool-Studio-v1.3.0-Windows-x64.zip)**　[SHA-256 校验清单](https://github.com/kkaswe/mythcool-studio/releases/download/v1.3.0/MythCool-v1.3.0-SHA256SUMS.txt)　[发行说明](https://github.com/kkaswe/mythcool-studio/releases/tag/v1.3.0)　[历史版本](https://github.com/kkaswe/mythcool-studio/releases)
 
 在 Windows 上独立控制两块 Myth.Cool USB 屏幕。可以分屏编排播放列表、预览画面、叠加实时读数，也能从托盘或命令行开关屏幕。
 
@@ -17,18 +17,37 @@
 
 完整解压到可写的新文件夹，双击 `MythCool-Rust.exe`。选中大屏或小屏，点击「动态预览」即可离线试播。便携版内含解码器和可选的 CPU 测温组件，无需编译。升级前请备份旧版的 `media` 和 `data` 目录。
 
-便携版已内置大屏《暮色山海》和小屏《极光湖畔》。两段视频均为 8 秒无声循环，每秒 12 帧。[单独下载两段原创视频（2.4 MiB）](https://github.com/kkaswe/mythcool-studio/releases/download/v1.2.0/MythCool-Studio-v1.2.0-Original-Videos.zip)
+便携版已内置大屏《暮色山海》和小屏《极光湖畔》。两段视频均为 8 秒无声循环，每秒 12 帧。[单独下载两段原创视频（2.4 MiB）](https://github.com/kkaswe/mythcool-studio/releases/download/v1.3.0/MythCool-Studio-v1.3.0-Original-Videos.zip)
 
 - Windows 10/11 x64 需要 WebView2。推流需已有的兼容 USB 驱动和系统目录中的 `libusb0.dll`。
 - 点窗口关闭按钮会收进托盘，继续播放。用 `MythCool-Rust.exe --tray --play all` 可在后台播放已保存的双屏列表。
 - CPU 温度需 .NET Framework 4.8.1。手动连接时会单独请求管理员授权加载 HAWK 驱动。
 - 主程序未签名，下载后请核对 SHA-256。公开包不含厂商素材、厂商客户端或个人设置。
 
-本版使用独立的 [FFmpeg](https://ffmpeg.org/) 8.1.4 命令行程序，按 GPL 第 2 版或后续版本分发。[下载对应源码及构建脚本](https://github.com/kkaswe/mythcool-studio/releases/download/v1.2.0/FFmpeg-8.1.4-MythCool-build-sources.zip)。
+本版使用独立的 [FFmpeg](https://ffmpeg.org/) 8.1.4 命令行程序，按 GPL 第 2 版或后续版本分发。[下载对应源码及构建脚本](https://github.com/kkaswe/mythcool-studio/releases/download/v1.3.0/FFmpeg-8.1.4-MythCool-build-sources.zip)。
+
+## 按屏挑选官方素材
+
+1. 在「素材中心」打开「官方素材」，选择大屏 960 × 360 或小屏 320 × 240。两个屏幕分别记录勾选项和下载状态。
+2. 选「视频」「实时表盘」或「表盘样图」。可以按名称或编号搜索，打开「仅未下载」隐藏本屏已有的内容。打开目录、切换屏幕和勾选都可离线完成。
+3. 可选「联网预览」查看缩略图，也可以直接点「下载已选」。可先给两块屏幕分别勾选，再一次下载。相同素材会按目标屏幕分别适配。下载不会改动当前播放或推送到设备。
+4. 回到素材中心预览下载结果，按需加入播放列表或应用到设备。视频和实时表盘在 `media/官方素材` 下按型号和分辨率存放。表盘样图在本机图鉴中按屏显示。
+
+| 分类 | 1.3.0 可选内容 |
+| --- | --- |
+| 视频 | 6 段。按目标尺寸等比缩放、补边，转为 12 帧/秒的无声视频。大屏可在侧边留白显示监控 |
+| 实时表盘 | 10 款。使用官方背景和本程序的实时监控布局，小屏默认显示 CPU 使用率与温度 |
+| 表盘样图 | 32 套官方静态示意图。图中数字不会刷新。需要登录取得的原版动态皮肤可从「本机与更新」导入已有资源 |
+
+素材来自 [Myth.Cool 官方下载页](https://myth.cool/cn/download.html) 对应的发行文件。目录随程序提供，未接入厂商账号服务。官方将这些文件压在同一个数据段内，首次预览或下载会用 HTTPS 范围请求读取约 **20.1 MiB**，只选一项也要读取这段数据。同一次打开窗口时两屏共用内存缓存，关闭后释放。已有项目会跳过。
+
+程序校验数据范围、长度及解压前后的 SHA-256，只处理已核验的版本，不运行厂商安装程序。如果官方地址不再提供匹配版本，下载将停止并提示原因，已保存的素材仍可离线使用。
+
+命令行用 `official-list --screen large --json` 或 `official-list --screen small --json` 离线列出编号。下方命令示例中的 `official-download` 会联网下载指定屏幕的所选项目。
 
 ## 从源码构建
 
-公开仓库提供程序源码、图标、构建脚本和测试。**首次构建得到空素材库**。请自行准备可使用的图片、视频或本机已有的表盘。厂商软件、媒体包、解码器、驱动和个人设置均未随源码发布。
+公开仓库提供程序源码、图标、构建脚本和测试。**首次构建得到空素材库**。准备好 FFmpeg 后，可以在「官方素材」中按屏下载，也可以导入自己的图片、视频或本机已有的表盘。厂商软件、媒体包、解码器、驱动和个人设置均未随源码发布。
 
 ### 1. 编译
 
@@ -67,7 +86,7 @@ Set-Location release
 | 功能 | 使用条件 |
 | --- | --- |
 | CPU 温度 | 额外构建采集组件，连接时由 Windows 单独请求权限 |
-| 预设表盘 | 从已安装的厂商客户端扫描本地素材包，或导入自己的素材 |
+| 官方素材 | 直接运行主程序即可选取视频、实时表盘或表盘样图。视频和实时表盘需要 FFmpeg |
 | 联网检查 | 使用启动脚本打开控制台，主动点击「检查更新」，新版下载还需要单独勾选 |
 | 自动开关 | 使用两条已有的 Windows 计划任务。全新安装不会自行创建任务 |
 | 离线素材恢复 | 仅限手中已有与本版校验值匹配的本机整合包。普通源码构建不需要它 |
@@ -165,9 +184,9 @@ cargo test --locked --workspace --release
 
 打开「素材中心」里的「表盘」，点击 28、31 或 32 号卡片预览布局。点表盘图标可查看官方样图与原始图层。选择目标尺寸后可载入草稿。操作会保留当前播放列表并选中对应素材。保存前只在本地查看，播放或保存会写入该屏幕配置。
 
-点「获取新内容」先扫描本机官方客户端的资源和缓存，按内容去重，勾选新增的包才会导入。点「检查更新」才会向官方发行地址发送 HEAD 请求。只有发现更新的发行包，才提供一次性的下载选项，默认不勾选。可直接点「暂不下载」。
+点「本机与更新」先扫描本机官方客户端的资源和缓存，按内容去重，勾选新增的包才会导入。点「检查更新」才会向官方发行地址发送 HEAD 请求。只有发现更新的发行包，才提供一次性的下载选项，默认不勾选。可直接点「暂不下载」。
 
-选择下载新版时，程序临时读取官方发行文件，核对发布者和签名后，用本机安装的 7-Zip 提取显示资源。不会运行安装程序或包内脚本。处理后清理临时安装文件，在 `data/official` 保留比对过的资源包。清单只列出包含新素材的包。需要登录的单款皮肤请先通过厂商客户端取得，再扫描本机。
+在「本机与更新」中选择下载新版时，程序临时读取官方发行文件，核对发布者和签名后，用本机安装的 7-Zip 提取显示资源。不会运行安装程序或包内脚本。处理后清理临时安装文件，在 `data/official` 保留比对过的资源包。清单只列出包含新素材的包。需要登录的单款皮肤请先通过厂商客户端取得，再扫描本机。
 
 ## Windows 定时
 
@@ -203,6 +222,8 @@ cargo test --locked --workspace --release
 .\MythCool-Rust.exe import --screen large "$env:USERPROFILE\Videos\clip.mp4" --json | ConvertFrom-Json
 .\MythCool-Rust.exe --cpu --play all
 .\MythCool-Rust.exe sync-presets --json | ConvertFrom-Json
+.\MythCool-Rust.exe official-list --screen large --json | ConvertFrom-Json
+.\MythCool-Rust.exe official-download --screen large video-ocean face-city sample-31 --json | ConvertFrom-Json
 .\MythCool-Rust.exe library --json | ConvertFrom-Json
 .\MythCool-Rust.exe videos --screen large --json | ConvertFrom-Json
 .\MythCool-Rust.exe videos --screen small --json | ConvertFrom-Json

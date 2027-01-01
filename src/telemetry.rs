@@ -103,7 +103,7 @@ impl Mapping {
     }
 }
 pub fn live() -> Result<Value, String> {
-    let buf = Mapping::snapshot::<SIZE>(LIVE, MAGIC).ok_or("未检测到正在运行的 1.2 控制台")?;
+    let buf = Mapping::snapshot::<SIZE>(LIVE, MAGIC).ok_or("未检测到正在运行的控制台")?;
     let len = u32::from_le_bytes(buf[8..12].try_into().unwrap()) as usize;
     let data = buf[12..].get(..len).ok_or("控制台状态长度无效")?;
     let value: Value = serde_json::from_slice(data).map_err(|e| e.to_string())?;

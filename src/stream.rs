@@ -921,10 +921,10 @@ fn verify_video_layers(
     let mut layer = Overlay::new(panel);
     for item in c.rows().filter(|a| {
         a.available(panel)
-            && (c.cut(panel, &a.id).is_some()
+            && (c.cut(panel, &a.id).is_some() || (a.video() && a.source["origin"]=="official-cdn")
                 || (a.group != "本地导入" && media::ext(Path::new(&a.file)) == "gif"))
     }) {
-        let adapted = c.cut(panel, &item.id).is_some();
+        let adapted = c.cut(panel, &item.id).is_some() || item.video() && item.source["origin"]=="official-cdn";
         let mut cfg = Profile {
             playlist: vec![item.id.clone()],
             fit: if adapted { Fit::Cover } else { Fit::Contain },
@@ -1149,6 +1149,12 @@ pub fn selftest(c: &Catalog) -> Result<serde_json::Value, String> {
     for p in device::PANELS {
         let profile = settings.get(p);
         for (index, r) in c.rows().filter(|r| r.available(p)).enumerate() {
+            if r.video() && r.source["origin"] == "official-cdn" {
+                if (r.width as usize,r.height as usize)!=p.size() || r.fps!=Some(12.0) {
+                    return Err("下载的视频与目标屏幕不匹配".into());
+                }
+                verified_cuts[p.index()] += 1;
+            }
             let ext = media::ext(&c.file(&r.id)?);
             formats.insert((p.index(), ext));
             let mut cfg = profile.clone();
@@ -1200,9 +1206,9 @@ pub fn selftest(c: &Catalog) -> Result<serde_json::Value, String> {
         }
     }
     let mut players = vec![];
-    let picture = c.rows().find(|r| media::still(Path::new(&r.file)));
     let mut playlists: [Vec<String>; 2] = Default::default();
     for p in device::PANELS {
+        let picture = c.rows().find(|r| r.available(p) && media::still(Path::new(&r.file)));
         let clip = c
             .rows()
             .find(|r| r.available(p) && !media::still(Path::new(&r.file)));

@@ -1,0 +1,404 @@
+/* Keep the offline list compact, then expand to show real frames. */
+#sourcePicker[data-category='video']:not(.withImages) {
+  height: min(540px, 94vh);
+}
+@media (max-width: 985px) {
+  #sourcePicker[data-category='video']:not(.withImages) {
+    height: min(610px, 94vh);
+  }
+}
+@media (min-width: 986px) and (min-height: 710px) {
+  #sourcePicker.withImages[data-category='video'] #pickGrid {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+  }
+  #sourcePicker.withImages[data-category='video'] .pickTile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 9px 11px;
+  }
+  #sourcePicker.withImages[data-category='video'] .pickVisual {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 100%;
+    background: #0e1216;
+  }
+  #sourcePicker.withImages[data-category='video'] .pickVisual img {
+    object-fit: contain;
+  }
+}
+.cloudButton {
+  color: var(--mint2);
+  border-color: #3a6858;
+  background: #1b332b;
+}
+#sourcePicker {
+  --tint: #9ed6ff;
+  --tint-bg: #182c3c;
+  --tint-line: #42799c;
+  width: min(965px, 95vw);
+  height: min(726px, 94vh);
+  max-height: 94vh;
+  color: var(--ink);
+  background: var(--surface);
+  overflow: hidden;
+  box-sizing: border-box;
+  margin: auto;
+  padding: 22px 24px 18px;
+  border-radius: 18px;
+}
+#sourcePicker[data-size='small'] {
+  --tint: var(--mint);
+  --tint-bg: #18352c;
+  --tint-line: #437d6a;
+}
+#sourcePicker[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+}
+#sourcePicker [hidden] {
+  display: none !important;
+}
+#sourcePicker :is(button, input) {
+  accent-color: var(--tint);
+}
+.pickHead,
+.pickTargets,
+.pickFoot,
+.pickFilter,
+.pickHint,
+#pickTypes,
+.pickSearch,
+.pickToggle,
+.pickDone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pickHead {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+#sourceHeading {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+#pickNet {
+  margin-top: 3px;
+  font-size: 12px;
+}
+#pickOptions {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.pickTargets {
+  margin: 16px 0 13px;
+  gap: 12px;
+}
+.pickTargets button {
+  flex: 1;
+  justify-content: flex-start;
+  border-radius: 11px;
+  padding: 13px 16px;
+  gap: 12px;
+  color: var(--muted);
+  background: #151a1f;
+  border-color: #323a42;
+}
+.pickTargets b {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 15px;
+}
+.pickTargets svg {
+  width: 24px;
+  height: 24px;
+}
+.pickTargets small {
+  font-size: 11px;
+  padding-left: 12px;
+  border-left: 1px solid #435260;
+  letter-spacing: 0.03em;
+}
+.pickTargets strong {
+  margin-left: auto;
+  min-width: 22px;
+  line-height: 22px;
+  border-radius: 6px;
+  background: #334450;
+  color: #d7edf9;
+}
+.pickTargets strong:empty {
+  visibility: hidden;
+}
+.pickTargets button[aria-pressed='true'] {
+  border-color: var(--tint-line);
+  color: var(--tint);
+  background: var(--tint-bg);
+}
+.pickTargets [aria-pressed='true'] b {
+  color: var(--tint);
+}
+.pickTargets [aria-pressed='true'] strong {
+  background: var(--tint);
+  color: #14252a;
+}
+.pickTargets button:not([aria-pressed='true']):hover,
+.pickTile:not(.downloaded):hover {
+  border-color: #566571;
+}
+.pickFilter {
+  border-bottom: 1px solid var(--edge);
+  gap: 18px;
+}
+#pickTypes {
+  gap: 18px;
+  margin-right: auto;
+}
+#pickTypes button {
+  border-radius: 0;
+  background: transparent;
+  border-color: transparent;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  padding: 11px 1px;
+  min-height: 45px;
+}
+#pickTypes button[aria-pressed='true'] {
+  font-weight: 650;
+  color: var(--tint);
+  border-bottom-color: var(--tint);
+}
+.pickSearch {
+  position: relative;
+  color: var(--muted);
+}
+.pickSearch svg {
+  position: absolute;
+  left: 10px;
+  width: 16px;
+  pointer-events: none;
+}
+#pickQuery {
+  font-size: 12px;
+  width: 174px;
+  padding: 6px 10px 6px 33px;
+  background: #11161b;
+  color: var(--ink);
+  border-color: #313943;
+}
+.pickToggle {
+  color: var(--muted);
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+#sourcePicker input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  cursor: pointer;
+  margin: 0;
+  flex-shrink: 0;
+}
+.pickHint {
+  justify-content: space-between;
+  color: var(--muted);
+  min-height: 41px;
+  font-size: 12px;
+}
+#sourcePicker button.link {
+  padding: 4px;
+  color: var(--tint);
+  min-height: 28px;
+  font-size: 12px;
+}
+#pickGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 2px 4px 4px 0;
+}
+.pickTile {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px;
+  border: 1px solid #323c45;
+  border-radius: 11px;
+  background: #1e252c;
+  min-height: 78px;
+}
+.pickTile:has(:checked) {
+  border-color: var(--tint-line);
+  background: var(--tint-bg);
+}
+.pickTile:has(:focus-visible) {
+  outline: 2px solid var(--tint);
+  outline-offset: -2px;
+}
+.pickTile.downloaded {
+  border-style: dashed;
+  cursor: default;
+  background: #161c21;
+}
+.pickVisual {
+  height: 49px;
+  width: 70px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: #141c24;
+  color: #8cbadd;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.pickVisual.face {
+  color: #a1dac6;
+  background: #152622;
+}
+.pickVisual.sample {
+  color: #beb3e8;
+  background: #221f30;
+}
+.pickVisual svg {
+  width: 23px;
+  height: 23px;
+}
+.pickVisual img {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+  background: #101419;
+}
+.pickTitle {
+  min-width: 0;
+  flex: 1;
+}
+.pickTitle strong,
+.pickTitle small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pickTitle strong {
+  font-size: 13px;
+  font-weight: 610;
+}
+.pickTitle strong span {
+  color: var(--dim);
+  font-weight: 450;
+  font-size: 11px;
+}
+.pickTitle small {
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 11px;
+}
+.pickDone {
+  font-size: 11px;
+  color: var(--mint);
+  gap: 2px;
+  flex-shrink: 0;
+}
+.pickDone svg {
+  width: 14px;
+  height: 14px;
+}
+.pickEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--muted);
+  grid-column: 1/-1;
+  min-height: 145px;
+}
+.pickEmpty svg {
+  width: 26px;
+  height: 26px;
+}
+#pickProgress {
+  grid-row: 4;
+  margin-top: 7px;
+  width: 100%;
+  height: 5px;
+  accent-color: var(--tint);
+}
+#pickInfo {
+  grid-row: 5;
+  margin: 6px 0;
+  min-height: 18px;
+  max-height: 46px;
+  overflow: auto;
+  font-size: 12px;
+  color: var(--mint);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+#pickInfo.pickError {
+  color: var(--warn);
+}
+.pickFoot {
+  grid-row: 6;
+  border-top: 1px solid var(--edge);
+  padding-top: 14px;
+  gap: 9px;
+}
+#pickSummary {
+  color: var(--ink);
+  font-weight: 540;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pickSpace {
+  flex: 1;
+}
+@media (max-width: 985px) {
+  #pickGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #sourcePicker {
+    padding: 15px 18px;
+  }
+  .pickFoot {
+    gap: 6px;
+  }
+  .pickFoot button {
+    padding: 7px 10px;
+  }
+}
+@media (max-height: 710px) {
+  .pickTargets {
+    margin: 9px 0 5px;
+  }
+  .pickTargets button {
+    padding: 8px 12px;
+  }
+  #sourcePicker {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .pickHint {
+    min-height: 32px;
+  }
+  .pickFoot {
+    padding-top: 9px;
+  }
+  .pickTile {
+    min-height: 68px;
+    padding: 8px 10px;
+  }
+}

@@ -5,6 +5,7 @@ mod cpu_sensor;
 mod device;
 mod gallery;
 mod media;
+mod official;
 mod panel_media;
 mod presets;
 mod render;
@@ -50,7 +51,7 @@ fn log_event(name: &str, value: &Value) {
     }
 }
 fn usage() -> String {
-    "MythCool-Rust.exe [status|probe|on|off] [--screen small|large|all] [--json]\nMythCool-Rust.exe videos --screen small|large [--json]\nMythCool-Rust.exe import --screen small|large <本地媒体绝对路径> [--json]\nMythCool-Rust.exe schedule [set 23:00 06:00 enabled|disabled] [--json]\nMythCool-Rust.exe live|metrics|library|sync-presets|rebuild-thumbs|selftest|dial31-preview|cpu-test [--json]\nMythCool-Rust.exe display-test --screen small|large|all [--cpu] [--json]\nMythCool-Rust.exe [--tray] [--play small|large|all] [--cpu]\n无参数启动控制台，--cpu 单独授权读取 CPU 温度，--check-ui 运行只读界面自检".into()
+    "MythCool-Rust.exe [status|probe|on|off] [--screen small|large|all] [--json]\nMythCool-Rust.exe official-list --screen small|large [--json]\nMythCool-Rust.exe official-download --screen small|large <素材编号...> [--json]\nMythCool-Rust.exe videos --screen small|large [--json]\nMythCool-Rust.exe import --screen small|large <本地媒体绝对路径> [--json]\nMythCool-Rust.exe schedule [set 23:00 06:00 enabled|disabled] [--json]\nMythCool-Rust.exe live|metrics|library|sync-presets|rebuild-thumbs|selftest|dial31-preview|cpu-test [--json]\nMythCool-Rust.exe display-test --screen small|large|all [--cpu] [--json]\nMythCool-Rust.exe [--tray] [--play small|large|all] [--cpu]\n无参数启动控制台，--cpu 单独授权读取 CPU 温度，--check-ui 运行只读界面自检".into()
 }
 fn cli(args: &[String]) -> Result<(i32, Value), String> {
     let a: Vec<_> = args
@@ -68,6 +69,19 @@ fn cli(args: &[String]) -> Result<(i32, Value), String> {
             let p = Panel::parse(name)?.ok_or("请指定一块屏幕，small 或 large")?;
             let catalog = media::Catalog::load(&root()?)?;
             Ok((0, collection::save(&catalog, p, key)?))
+        }
+        ["official-list", "--screen", name] => {
+            let p=Panel::parse(name)?.ok_or("请选择 large 或 small")?;
+            Ok((0,official::Session::default().list(&media::Catalog::load(&root()?)?,p)))
+        }
+        ["official-download", "--screen", name, keys @ ..] => {
+            let p=Panel::parse(name)?.ok_or("请选择 large 或 small")?;
+            let keys=keys.iter().map(|s|s.to_string()).collect::<Vec<_>>();
+            let mut report=official::Session::default().run(&root()?,"download",p,&keys)?;
+            if let Some(obj)=report.as_object_mut(){
+                for name in ["items","gallery","listing"]{obj.remove(name);}
+            }
+            Ok((if report["ok"]==true{0}else{1},report))
         }
         ["new-packs"] => Ok((0, updates::scan(&media::Catalog::load(&root()?)?)?)),
         ["import-new", ids @ ..] => {

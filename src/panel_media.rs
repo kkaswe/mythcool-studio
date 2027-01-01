@@ -38,8 +38,12 @@ impl Asset {
         )
     }
 
-    // Legacy imports and all still images and animated GIFs remain available on both panels.
+    // Downloaded renditions (including live dial backgrounds) are screen specific.
+    // Preserve the legacy behavior for existing shared images and GIFs.
     pub fn available(&self, p: Panel) -> bool {
+        if self.source["origin"] == "official-cdn" {
+            return self.source["panels"][0] == p.name();
+        }
         if !self.video() || self.group != "本地导入" {
             return true;
         }
@@ -51,7 +55,7 @@ impl Asset {
         }
     }
     pub fn allow_import(&mut self, p: Panel) -> bool {
-        if self.available(p) {
+        if self.available(p) || self.source["origin"] == "official-cdn" {
             return false;
         }
         let Some(list) = self.source.get_mut("panels").and_then(Value::as_array_mut) else {
@@ -155,7 +159,7 @@ impl Catalog {
         let a = self.get(id)?;
         if !a.available(panel) {
             return Err(format!(
-                "{} 未导入 {} 的视频库，请先切换目标屏再导入。",
+                "{} 未加入 {} 的素材库，请先切换到目标屏。",
                 a.name,
                 panel.name()
             ));
@@ -188,7 +192,7 @@ impl Catalog {
             rows.push(json!({
                 "sideMargin":area.margin(),"floatRoom":area.room(),
                 "id":a.id,"name":a.name,"file":cut.map_or(a.file.as_str(),|v|v.file.as_str()),
-                "width":w,"height":h,"sha256":sha,"adapted":cut.is_some(),
+                "width":w,"height":h,"sha256":sha,"adapted":cut.is_some() || a.source["origin"]=="official-cdn",
                 "inPlaylist":profile.playlist.contains(&a.id)
             }));
         }
@@ -207,6 +211,10 @@ impl Catalog {
         }
         summary["versions"] = versions;
         summary["video"] = json!(a.video());
+        if a.source["origin"] == "official-cdn" {
+            summary["officialKey"] = a.source["officialKey"].clone();
+            summary["liveFace"] = a.source["liveFace"].clone();
+        }
         summary["panels"] = json!(PANELS
             .into_iter()
             .filter(|p| a.available(*p))
@@ -228,7 +236,8 @@ impl Catalog {
         self.thumb(id)
     }
     pub fn variant_count(&self) -> usize {
-        self.cuts.iter().map(|m| m.len()).sum()
+        self.cuts.iter().map(|m| m.len()).sum::<usize>()
+            + self.rows().filter(|a|a.video() && a.source["origin"]=="official-cdn").count()
     }
 }
 

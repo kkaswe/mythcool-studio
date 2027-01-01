@@ -30,6 +30,7 @@ struct Studio {
     base: PathBuf,
     hub: Arc<Hub>,
     catalog: Mutex<Catalog>,
+    official: crate::official::Session,
     settings: Mutex<Settings>,
     players: [Player; 2],
     metrics: Gauge,
@@ -53,6 +54,7 @@ impl Studio {
             base,
             hub,
             catalog: Mutex::new(c),
+            official: Default::default(),
             settings: Mutex::new(s),
             players: Default::default(),
             metrics: Arc::new(Mutex::new(Metrics::default())),
@@ -78,6 +80,7 @@ impl Studio {
         Ok(())
     }
     fn stop(&self) {
+        let _ = self.official.control("close");
         self.leaving.store(true, Ordering::Release);
         let _ = guard(&self.temperature).stop();
         for pl in &self.players {
@@ -167,6 +170,29 @@ async fn save_media(s: S<'_>, panel: Panel, key: String) -> Result<Value, String
     }
     let c = guard(&s.catalog).clone();
     background(move || crate::collection::save(&c, panel, &key)).await
+}
+#[tauri::command]
+async fn official_catalog(s: S<'_>, panel: Panel) -> Result<Value, String> {
+    let state = s.inner().clone();
+    background(move || Ok(state.official.list(&Catalog::load(&state.base)?,panel))).await
+}
+#[tauri::command]
+fn official_control(s: S<'_>, action: String) -> Result<Value, String> {
+    s.official.control(&action)
+}
+#[tauri::command]
+async fn official_collect(s: S<'_>, panel: Panel, action: String, ids: Vec<String>) -> Result<Value, String> {
+    if s.smoke { return Err("自检期间不下载素材".into()) }
+    let state = s.inner().clone();
+    background(move || {
+        let result = state.official.run(&state.base,&action,panel,&ids);
+        if action=="download" && result.is_ok(){
+            let lock=Lock::new("library")?;
+            let _guard=lock.acquire(10000)?;
+            *guard(&state.catalog)=Catalog::load(&state.base)?;
+        }
+        result
+    }).await
 }
 #[tauri::command]
 async fn resource_update(
@@ -388,6 +414,10 @@ fn reveal(s: S<'_>, target: String) -> Result<(), String> {
         "media" => s.base.join("media"),
         "saved-large" => crate::collection::saved_dir(&s.base, Panel::Large),
         "saved-small" => crate::collection::saved_dir(&s.base, Panel::Small),
+        "downloads-large" | "downloads-small" => {
+            let panel=Panel::parse(target.trim_start_matches("downloads-"))?.ok_or("缺少目标屏幕")?;
+            s.base.join("media").join(crate::official::folder(panel))
+        }
         "large" | "small" => s.base.join("media").join(crate::panel_media::folder(
             Panel::parse(&target)?.ok_or("缺少目标屏幕")?,
         )),
@@ -718,7 +748,7 @@ pub fn start(args: &[String]) -> Result<i32, String> {
     let app=tauri::Builder::default()
  .plugin(tauri_plugin_dialog::init())
  .manage(state.clone())
- .invoke_handler(tauri::generate_handler![boot,pulse,cpu_connection,panels,power,thumbnail,dial_image,component_image,save_media,resource_update,preview,frame,release_window,play,stop,save_profile,update_overlay,video_area,pick_media,sync_presets,task_status,save_tasks,reveal,show_official,ui_ready])
+ .invoke_handler(tauri::generate_handler![boot,pulse,cpu_connection,panels,power,thumbnail,dial_image,component_image,save_media,official_catalog,official_control,official_collect,resource_update,preview,frame,release_window,play,stop,save_profile,update_overlay,video_area,pick_media,sync_presets,task_status,save_tasks,reveal,show_official,ui_ready])
  .setup(move|app|{
   let app_handle=app.handle().clone();
   let mut desktop=None;
@@ -817,6 +847,7 @@ pub fn start(args: &[String]) -> Result<i32, String> {
  .on_window_event(|win,e|{
   if let WindowEvent::CloseRequested{api,..}=e{
    let s=win.state::<Shared>();
+   let _=s.official.control("close");
    if (s.smoke||s.has_tray.load(Ordering::Acquire))&&!s.leaving.load(Ordering::Acquire){
     api.prevent_close();
     if win.hide().is_ok(){

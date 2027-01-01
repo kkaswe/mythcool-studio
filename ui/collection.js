@@ -2,20 +2,20 @@
 // One screen-scoped view of videos, wallpaper, layouts, reference images and their components.
 const sampleNames = ['落樱 · 晴昼','落樱 · 夜色','落樱 · 薄暮','蓝色仪表','玫红仪表','星形监控','仪表样式'];
 let collectionGeneration=0;
-const dialTitle = (r,p) => r.dial===31 && p==='large' ? '梵高横屏 · 手绘画室' : r.title;
+const dialTitle = (r,p) => r.dial===31 && p==='large' && state.layouts?.has(31) ? '梵高横屏 · 手绘画室' : r.title;
 const sizeText = p => screens[p].size;
-const typeName = a => isVideo(a)?'视频':a.duration>0?'动图':'图片';
+const typeName = a => a.liveFace?'实时表盘':isVideo(a)?'视频':a.duration>0?'动图':'图片';
 const inPack = a => /表盘图层|表盘动图/.test(a.group);
 const exampleRows = () => state.gallery?.monitorExamples || [];
 const cardKey = (k,id) => k+':'+id;
 function materials(p){
   const available=state.items.filter(a=>allowed(a,p));
   const assets=available.map(a=>({
-    type:isVideo(a)?'视频':inPack(a)?'组件':'壁纸',name:a.name,media:a,id:a.id,
+    type:a.liveFace?'表盘':isVideo(a)?'视频':inPack(a)?'组件':'壁纸',name:a.name,media:a,id:a.id,
     search:[a.file,a.group,a.package,a.codec,edition(a,p)?.file, a.id===dial31Id?'梵高 画室 横屏':''].join(' '),
     ready:!inPack(a),key:cardKey('asset',a.id)
   }));
-  const dials=(state.gallery?.views||[]).map(r=>{
+  const dials=(state.gallery?.views||[]).filter(r=>allowed(r,p)).map(r=>{
     const layout=state.layouts.get(r.dial),id=layout?.playlist?.[0];
     const usable=!!(id && item(id) && allowed(item(id),p));
     return {type:'表盘',name:dialTitle(r,p),dial:r,id:usable?id:null,ready:usable,layout:usable?layout:null,
@@ -50,8 +50,8 @@ function expandedGroup(rows,filter,p){
     return rows.filter(r=>r.media && pack?.assets.some(a=>a.id===r.id));
   }
   if(filter==='表盘'){
-    const rank=r=>r.layout?(r.dial.dial===31&&p==='large'?0:1):r.dial.images.portrait&&p==='large'?2:3;
-    return rows.filter(r=>r.dial&&(dialState.scope==='all'||(dialState.scope==='ready'&&r.layout)||(dialState.scope==='portrait'&&r.dial.images.portrait))).sort((a,b)=>rank(a)-rank(b));
+    const rank=r=>r.media?.liveFace?1:r.layout?(r.dial.dial===31&&p==='large'?0:1):r.dial.images.portrait&&p==='large'?2:3;
+    return rows.filter(r=>r.type==='表盘'&&(dialState.scope==='all'||(dialState.scope==='ready'&&r.ready)||(dialState.scope==='portrait'&&r.dial?.images.portrait))).sort((a,b)=>rank(a)-rank(b));
   }
   return rows.filter(r=>r.type===filter);
 }
@@ -66,13 +66,13 @@ function library(){
   const classNames=['可播放','视频','壁纸','表盘','监控示例','组件'];
   if(all.some(r=>r.media?.group==='本地导入')) classNames.push('本地导入');
   const tray=classNames.map(k=>{
-    const n=k==='表盘'?all.filter(r=>r.dial).length:expandedGroup(all,k,p).length;
+    const n=k==='表盘'?all.filter(r=>r.type==='表盘').length:expandedGroup(all,k,p).length;
     return `<button data-act="filter" data-group="${k}" aria-pressed="${k===state.filter}">${k}<span>${n}</span></button>`;
   }).join('');
   $('main').innerHTML=`
    <section class="collection" data-size="${p}">
    <div class="split collectHeading"><div class="collectionName"><h1>素材中心</h1><span class="localTag">${dot('good')} 离线可用</span></div>
-     <div class="tools">${iconButton('folder','打开本地素材目录','folder')}${B('sync','获取新内容','cloud')}${B('import','导入文件','upload','primary')}</div></div>
+     <div class="tools">${iconButton('folder','打开本地素材目录','folder')}${B('sync','本机与更新','refresh')}${B('onlineLibrary','官方素材','cloud','cloudButton')}${B('import','导入文件','upload','primary')}</div></div>
    <div class="screenSwitch"><div class="chooseScreen">${screenShelf('large')}${screenShelf('small')}</div>
      <div class="tools">${B('filter',Panel().name+'列表 · '+P().playlist.length,'library',state.filter==='播放列表'?'queued':'plain','id="queueLink" data-group="播放列表"')}${B('return','返回控制台','screen','link')}</div></div>
    <div class="categories"><div class="categoryTabs">${tray}</div>
@@ -82,7 +82,7 @@ function library(){
     ${state.filter==='表盘'?`<div class="filters">${Object.entries({all:'全部表盘',ready:'可用布局',portrait:'含竖版'}).map(([key,v])=>B('dialScope',v,null,dialState.scope===key?'picked':'',`data-scope="${key}"`)).join('')}</div>`:''}
     ${state.filter.startsWith('表盘包 ')?B('filter','返回表盘','prev','link','data-group="表盘"'):''}
     <span id="libcount"></span></div>
-    <div class="tools">${state.filter==='视频'&&state.items.some(a=>edition(a,p))?B('videoFolder','本屏视频目录','folder','plain'):''}${B('official','来源说明','info','plain')}</div>
+    <div class="tools">${state.filter==='视频'&&state.items.some(a=>edition(a,p))?B('videoFolder','本屏视频目录','folder','plain'):''}${state.items.some(a=>a.officialKey&&allowed(a,p))?B('downloadFolder','本屏下载目录','folder','plain'):''}${B('official','来源说明','info','plain')}</div>
    </div>
    <div class="collectionGrid" id="grid" data-panel="${p}"></div></section>`;
   results();
@@ -99,10 +99,11 @@ function materialCard(r,p){
     attrs=`data-act="inspect" data-id="${a.id}"`;
     source=`data-thumb="${a.id}" data-for="${cut?p:''}"`;
     detail=isVideo(a)?sec(cut?.duration??a.duration)+' · '+formatSize(cut?.bytes??a.bytes):r.type==='组件'?a.width+' × '+a.height+' · '+typeName(a):(a.width+' × '+a.height===s.size?'原生尺寸':'等比适配')+' · '+a.codec.toUpperCase();
-    type=isVideo(a)?'视频':inPack(a)?'表盘图层':a.duration>0?'动图':'壁纸';
+    type=a.liveFace?'实时表盘':isVideo(a)?'视频':inPack(a)?'表盘图层':a.duration>0?'动图':'壁纸';
     if(!isVideo(a))cls=inPack(a)?'partImage':'stillImage';
+    if(a.liveFace){detail=s.size;tag='<span class="contentTag">'+I('dial')+' 实时</span>';cls='activeDial';}
     const tip=(selected?'从草稿移除':'加入'+s.name+'草稿')+' · '+a.name;
-    action=B('addItem','',selected?'check':'add',selected?'icon inlist':'icon',`data-id="${a.id}" data-for="${p}" title="${esc(tip)}" aria-label="${esc(tip)}" aria-pressed="${!!selected}"`);
+    action=a.liveFace?B('draft','','dial','icon',`data-id="${a.id}" data-for="${p}" title="载入表盘草稿" aria-label="载入${esc(a.name)}表盘草稿"`):B('addItem','',selected?'check':'add',selected?'icon inlist':'icon',`data-id="${a.id}" data-for="${p}" title="${esc(tip)}" aria-label="${esc(tip)}" aria-pressed="${!!selected}"`);
   }else if(r.dial){
     const n=r.dial.dial,combo=!!r.layout;
     attrs=combo && !(state.filter==='表盘' && dialState.scope==='portrait')?`data-act="layout" data-panel="${p}" data-i="${n}"`:`data-act="viewDial" data-i="${n}"`;
@@ -141,7 +142,7 @@ function results(){
   const q=state.query.toLowerCase().trim();
   const group=q && filter==='可播放'?all:expandedGroup(all,filter,p);
   const rows=group.filter(r=>!q || [r.name,r.search,r.type,screens[p].name,screens[p].model].join(' ').toLowerCase().includes(q));
-  const text=filter==='表盘'?'样图中的数值仅作展示':filter==='组件'?'装饰图层单独收纳，原组件可保存':filter==='监控示例'?'仅供参考，图片中的读数不会更新':filter==='播放列表'?'选中的草稿将在保存或推送后生效':filter.startsWith('表盘包 ')?filter+' · 原始素材':'点击画面预览，保存和应用分开操作';
+  const text=filter==='表盘'?'实时表盘可载入草稿，样图中的读数仅供参考':filter==='组件'?'装饰图层单独收纳，原组件可保存':filter==='监控示例'?'仅供参考，图片中的读数不会更新':filter==='播放列表'?'选中的草稿将在保存或推送后生效':filter.startsWith('表盘包 ')?filter+' · 原始素材':'点击画面预览，保存和应用分开操作';
   $('libcount').textContent=(q?'匹配 ':'共 ')+rows.length+' 项　·　'+text;
   $('queueLink').innerHTML=I('library')+Panel().name+'列表 · '+P().playlist.length+(state.dirty.has(p)?' *':'');
   grid.innerHTML=rows.map(r=>materialCard(r,p)).join('')||`<div class="empty">${I('search')}${q?'没有匹配的素材':'这个分类暂时没有内容'}${B('clearSearch','查看可播放内容','library')}</div>`;
@@ -188,6 +189,11 @@ function mediaProposal(id,p,dial=0){
     if(isVideo(asset)&&edition(asset,p))profile.videoVersion='screen';
     if(!isVideo(asset))profile.fit='contain';
   }
+  if(asset.liveFace && !dial){
+    const {style,accent,metrics}=asset.liveFace;
+    Object.assign(profile,{style,accent,metrics:[...metrics],anchor:'bottom',rotation:0,
+      fit:'contain',painter:false,loopOne:true,opacity:78});
+  }
   return {profile,index:list.indexOf(id)};
 }
 function applicationButton(id,p,n=0,disabled=false){
@@ -197,7 +203,7 @@ async function inspect(id){
   const p=state.panel,a=item(id);
   if(!a||!allowed(a,p))return;
   const cut=edition(a,p),ver=cut||a;
-  const cfg={...P(),style:'none',videoVersion:cut?'screen':P().videoVersion,painter:false,rotation:0};
+  const cfg=a.liveFace?mediaProposal(id,p).profile:{...P(),style:'none',videoVersion:cut?'screen':P().videoVersion,painter:false,rotation:0};
   if(!isVideo(a))cfg.fit='contain';
   modal(Panel().name+'预览 · '+a.name,
     `<p>${Panel().size}　·　${isVideo(a)?sec(ver.duration??a.duration):typeName(a)}　·　${formatSize(ver.bytes)}</p>
@@ -220,7 +226,7 @@ function stageMedia(id,p,dial=0){
 }
 function confirmMedia(id,p,dial){
   const {profile}=mediaProposal(id,p,dial);
-  const s=screens[p],layout=state.gallery.views.find(r=>r.dial===dial);
+  const s=screens[p],layout=dial?state.gallery?.views?.find(r=>r.dial===dial):null;
   const name=layout?dialTitle(layout,p):item(id).name;
   const offline=!device(p),paused=state.players[p]?.phase==='paused'||device(p)?.enabled===false,competing=!!state.other.length;
   const blocked=offline?'当前设备离线，可保存到本地，连接后再应用。':paused?'当前屏幕已关闭，请先在控制台开屏。':competing?'另一程序正在管理屏幕。请先退出官方控制程序，再应用。':'确认后将切换此屏内容并保存本屏设置，另一块屏幕的画面保持不变。';
@@ -275,8 +281,8 @@ function updateModal(){
     <span>${r.dial?'表盘 '+Number(r.dial):'内置素材'}<small>${esc(r.source)} · ${esc(r.version)} · ${formatSize(r.bytes)}</small></span><b>${Number(r.count)} 项新内容</b></label>`).join('');
   const info=remote?.new ? `发现新版发行包 · ${esc(remote.date)}${remote.size?' · '+formatSize(remote.size):''}。下载后只读取显示资源，不安装。`:
     remote?.downloaded?'已读取官方新版，勾选后才加入离线库。':checked?'暂未发现更新的官方发行包。':'手动检查只读取官方发行包的更新时间。';
-  modal('获取新内容',
-    `<p>浏览和播放均使用离线内容。只在此处主动检查时联网，已有素材按内容去重。</p>
+  modal('本机与更新',
+    `<section class="sourceBox"><div class="split"><h3>按屏选择视频和表盘</h3>${B('onlineLibrary','官方素材','cloud','primary')}</div><p>打开目录不会联网。勾选素材后，可单独加入大屏或小屏。</p></section>
     <section class="sourceBox"><div class="split"><h3>本机新内容</h3>${B('sync','重新扫描','refresh','plain',dis(running))}</div>
        ${list||'<p>暂无新增素材。已下载的官方表盘会在这里列出。</p>'}</section>
     <section class="sourceBox"><div class="split"><h3>官方发行包</h3>${B('checkSource',checked?'再次检查':'检查更新','cloud','',dis(running))}</div>
@@ -305,11 +311,11 @@ async function checkSource(fetching){
     if(fetching)updateState.local=await resource('scan');
   }catch(e){
     updateState.remote=null;updateState.checked=false;
-    if(runTitle.isConnected&&$('dialog').open)modal('离线素材仍可使用',`<p>${esc(e?.message||e)}</p>`,B('dismiss','关闭')+B('sync','返回获取新内容','prev'));
+    if(runTitle.isConnected&&$('dialog').open)modal('离线素材仍可使用',`<p>${esc(e?.message||e)}</p>`,B('dismiss','关闭')+B('sync','返回本机与更新','prev'));
     else toast('更新未完成，离线素材仍可使用',true);
     return;
   }finally{updateState.running=false;}
-  if(runTitle.isConnected&&$('dialog').open)updateModal();else toast('已完成检查，可在获取新内容中查看');
+  if(runTitle.isConnected&&$('dialog').open)updateModal();else toast('已完成检查，可在本机与更新中查看');
 }
 async function keepNew(){
   const ids=[...document.querySelectorAll('[data-new-id]:checked')].map(n=>n.dataset.newId);

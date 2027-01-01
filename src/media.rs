@@ -35,8 +35,11 @@ pub fn alpha_filter(path: &Path) -> &'static str {
         ""
     }
 }
-fn make_thumb(base: &Path, input: &Path, output: &Path) -> Result<String, String> {
+fn make_thumb(base: &Path, input: &Path, output: &Path, source: &Value) -> Result<String, String> {
     let mut cmd = decoder(base, input)?;
+    if let Some(at) = source["officialKey"].as_str().and_then(crate::official::poster_time) {
+        cmd.args(["-ss", at]);
+    }
     let filter = format!(
         "{}scale=480:320:force_original_aspect_ratio=decrease:force_divisible_by=2",
         alpha_filter(input)
@@ -402,10 +405,14 @@ impl Catalog {
             }
         }
         let media = self.base.join("media");
-        let sub = if group == "本地导入" {
-            "我的素材"
+        let sub = if source["origin"] == "official-cdn" {
+            let p = crate::device::PANELS.into_iter()
+                .find(|p| source["panels"][0] == p.name()).ok_or("请选择一个目标屏幕")?;
+            crate::official::folder(p)
+        } else if group == "本地导入" {
+            "我的素材".to_owned()
         } else {
-            "表盘资源"
+            "表盘资源".to_owned()
         };
         let file = format!("{sub}/{id}.{}", ext(path));
         let thumb = format!("预览/{id}.jpg");
@@ -417,8 +424,19 @@ impl Catalog {
             return Err("导入过程中源文件已改变，请重试".into());
         }
         let preview = Temp::new(&media.join("预览"), "jpg")?;
-        let info = make_thumb(&self.base, &copy.0, &preview.0)?;
+        let info = make_thumb(&self.base, &copy.0, &preview.0, &source)?;
         let (width, height, duration, fps, codec) = parse_info(&info)?;
+        if source["origin"]=="official-cdn" {
+            let shape = crate::device::PANELS.into_iter()
+                .find(|p| source["panels"][0] == p.name()).map(Panel::size);
+            if shape != Some((width as usize,height as usize)) ||
+                (ext(path)=="mp4" && (codec!="h264" || fps!=Some(12.0))) {
+                return Err("适配结果的尺寸或帧率与目标屏幕不符，已取消保存。".into());
+            }
+            if dest.exists() && digest(&dest)? != hash {
+                return Err("保存位置已有不同内容的文件，保留原文件。".into());
+            }
+        }
         if check_all {
             let mut check = decoder(&self.base, &copy.0)?;
             check
@@ -465,7 +483,7 @@ impl Catalog {
                 return Err(format!("{} 的记录已改变，未重建缩略图", entry.name));
             }
             let tmp = Temp::new(&dir, "jpg")?;
-            make_thumb(&self.base, &file, &tmp.0)?;
+            make_thumb(&self.base, &file, &tmp.0, &entry.source)?;
             fs::rename(&tmp.0, dir.join(format!("{}.jpg", entry.id))).map_err(|e| e.to_string())?;
             count += 1;
         }
